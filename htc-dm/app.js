@@ -1,13 +1,22 @@
 (function(){
 var b=document.querySelector('.menu-btn'),m=document.getElementById('menu');
-if(b&&m)b.addEventListener('click',function(){var o=m.hidden;if(o){var h=document.querySelector('.hdr').getBoundingClientRect().bottom;m.style.paddingTop=(h+20)+'px';}m.hidden=!o;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu');document.body.style.overflow=o?'hidden':'';});
-var d=document.querySelector('.dock'),f=document.querySelector('.ftr');
-function dk(){if(!d||!f)return;d.classList.toggle('away',f.getBoundingClientRect().top<innerHeight);}
-addEventListener('scroll',dk,{passive:true});dk();
-var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-[].forEach.call(document.querySelectorAll('video.clip'),function(v){if(calm){v.removeAttribute('autoplay');v.pause();return;}
- if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();});}).observe(v);});
+b.addEventListener('click',function(){var o=m.hidden;if(o)m.style.paddingTop=(document.querySelector('.hdr').getBoundingClientRect().bottom+10)+'px';m.hidden=!o;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu');document.body.style.overflow=o?'hidden':''});
+// today in Singapore, and the coming Sunday (the next one, once today's 11am service is over)
+var q=function(s){return [].slice.call(document.querySelectorAll(s))},now=new Date(Date.now()+8*3600e3),iso=now.toISOString().slice(0,10),zh=document.documentElement.lang.slice(0,2)==='zh';
+q('[data-until]').forEach(function(e){if(e.dataset.until<iso)e.hidden=true});
+q('[data-from]').forEach(function(e){if(e.dataset.from<=iso)e.hidden=false});
+var s=new Date(now);s.setUTCDate(s.getUTCDate()+(7-s.getUTCDay())%7);if(now.getUTCDay()===0&&now.getUTCHours()>=13)s.setUTCDate(s.getUTCDate()+7);
+var n=Math.ceil(s.getUTCDate()/7),sun=s.toISOString().slice(0,10),mon=['January','February','March','April','May','June','July','August','September','October','November','December'][s.getUTCMonth()];
+q('.sdate').forEach(function(e){e.textContent=zh?'本主日：'+(s.getUTCMonth()+1)+'月'+s.getUTCDate()+'日':'This Sunday is '+s.getUTCDate()+' '+mon});
+if(sun==='2027-02-07')q('.sdate').forEach(function(e){e.textContent+=zh?'。适逢农历新年，请查看周报':'. It\'s Chinese New Year, so check the bulletin first'});
+// bulletin, 27 December 2026: English Morning Prayer on 1st and 3rd Sundays, Holy Communion on 2nd and 4th. Chinese is the other way round. 5th Sundays vary.
+q('.kind').forEach(function(e){if(n===5)return;var odd=n%2===1,hc=e.dataset.who==='en'?!odd:odd;e.textContent=zh?'本主日：'+(hc?'圣餐':'早祷'):(hc?'Holy Communion':'Morning Prayer')+' this Sunday'});
+// Chinese Sunday School: not on 1st Sundays, and it starts again on 10 January 2027
+q('.zhss').forEach(function(e){if(sun<'2027-01-10'||n===1)e.previousElementSibling.hidden=true;if(sun<'2027-01-10')e.textContent=zh?'本主日没有主日学':'No Chinese Sunday School this Sunday. It starts again on 10 January.';else if(n===1)e.textContent=zh?'本主日没有主日学（每月第1主日暂停）':'No Chinese Sunday School this week. It takes a break on 1st Sundays.'});
+// the phone bar waits until the first screen has gone, and steps aside for the footer
+var d=document.querySelector('.dock');function bar(){d.classList.toggle('away',scrollY<innerHeight*.8)}addEventListener('scroll',bar,{passive:true});bar();
 })();
+
 /* Feedback mode, for Hwee Heng only. Open any page with ?feedback at the end of the link. Notes stay in this browser. */
 (function(){
 var KEY='hhfb:'+location.host,ON='hhfb-on';
